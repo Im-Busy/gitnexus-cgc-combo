@@ -1,7 +1,7 @@
 {
   "name": "gitnexus-cgc-combo",
   "version": "0.1.1",
-  "description": "Code Intelligence Bootstrap Kit — provision GitNexus + CodeGraphContext for AI coding agents with one command",
+  "description": "Agent workflow documents and an MCP configuration generator for GitNexus and Python CodeGraphContext; host compatibility requires review.",
   "keywords": [
     "gitnexus",
     "codegraphcontext",

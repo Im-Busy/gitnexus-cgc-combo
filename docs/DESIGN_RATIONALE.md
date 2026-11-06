@@ -1,5 +1,22 @@
 # Design Rationale
 
+## Current Public Source
+
+Use the [README](../README.md), [setup guide](SETUP_GUIDE.md), and
+[configuration reference](MCP_CONFIGS.md) for current scope. The November 7,
+2026 public snapshot has an invalid JSON registry. Its text lists 18 platform
+IDs, including legacy Kilo and separate Copilot CLI/VS Code entries; this is
+not a verified host compatibility count.
+
+The discussion below records earlier decisions and proposals. Its line
+counts, platform totals, distribution recommendations, byte-preservation
+claims, and automatic-behavior promises are not current acceptance results.
+The Python console command is `combo-setup`, and an npm launcher also exists.
+JSON merges reserialize formatting. Kilo references describe legacy support,
+outside the recommended setup path.
+
+## Historical Design Discussion
+
 > Architectural decisions and scope philosophy for the GitNexus + CGC combo bootstrap kit.
 > Written 2026-05-23 following a project scope review session, expanded thereafter.
 

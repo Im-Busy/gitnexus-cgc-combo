@@ -1,7 +1,7 @@
 [project]
 name = "gitnexus-cgc-combo"
 version = "0.1.0"
-description = "Code Intelligence Bootstrap Kit — agent-provisioned GitNexus + CodeGraphContext for AI coding agents"
+description = "Agent workflow documents and an MCP configuration generator for GitNexus and Python CodeGraphContext; host compatibility requires review."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [

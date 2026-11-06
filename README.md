@@ -1,129 +1,107 @@
 # Code Intelligence Bootstrap Kit
 
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python)](https://python.org)
-[![Platforms](https://img.shields.io/badge/platforms-17%20AI%20agents-brightgreen)](#multi-platform-support)
+GitNexus + CGC combines agent workflow documents with a Python MCP configuration
+generator and setup command. GitNexus and the Python `codegraphcontext` package
+provide the graph tools; this repository provides configuration data, command
+prompts, and reference skills.
 
-![divider](https://readme-svg-wave-divider-generator.vercel.app/wave?type=sine&width=1200&height=100&amplitude=20&frequency=2&layers=2&color_top=3b82f6&color_bottom=1e40af&opacity=1&flip=false&gradient=false&mirror=false&animate=false)
+## Current Setup Blocker
 
-> **One sentence, give your AI coding agent superpowers.** Drop this kit into any project, say `/combo-setup`, and your agent self-provisions GitNexus + CodeGraphContext — dual knowledge graphs for impact analysis, concept search, dead code detection, safe rename, execution tracing, and visual graphs.
+In the public source reviewed on November 7, 2026,
+[`platforms/matrix.json`](platforms/matrix.json) contains an extra closing brace
+before `gitnexus_server` and is not valid JSON. The generator loads that file
+with `json.load`, so configuration, platform listing, and setup cannot complete
+until the registry receives a code fix. Commands below describe the implemented
+interface, not a verified working installation.
 
-## Why This Exists
+## What Is Implemented
 
-AI agents grep blindly through files. This kit gives them a dual knowledge graph so they stop grepping and start querying. Before every edit: impact analysis shows the blast radius. Before every commit: change detection maps diffs to affected symbols. After setup, the agent enforces impact-analysis-before-edit discipline forever — it's injected as behavioral rules in AGENTS.md.
+| Component | Scope |
+| --- | --- |
+| [`src/config_gen.py`](src/config_gen.py) | Detect project markers, generate MCP JSON, add missing server entries, and attempt indexing with `setup` |
+| [`platforms/matrix.json`](platforms/matrix.json) | 18 textual platform definitions across three JSON families, including legacy Kilo and separate Copilot CLI/VS Code entries |
+| [`cli.js`](cli.js) | npm launcher that tries uv, then Python, to run the generator |
+| [`AGENTS.md`](AGENTS.md) | Agent provisioning procedure, including steps the CLI does not implement |
+| [`skills/`](skills/) and [`commands/`](commands/) | Workflow references and agent command prompts |
 
-![divider](https://readme-svg-wave-divider-generator.vercel.app/wave?type=sine&width=1200&height=100&amplitude=20&frequency=2&layers=2&color_top=3b82f6&color_bottom=1e40af&opacity=1&flip=false&gradient=false&mirror=false&animate=false)
+The setup subcommand attempts `gitnexus analyze --embeddings --skills` through
+npx and `cgc index` through uv. It does not itself start a watcher, inject the
+kit's instructions, or copy its skills. Those steps belong to the agent
+procedure. Written instructions do not guarantee that an agent will follow a
+workflow or that an edit is correct.
 
-## Architecture
+GitNexus and CodeGraphContext expose their own tools and resources. Available
+commands, tool names, language coverage, and behavior depend on upstream
+versions. This repository does not fix an MCP tool count.
 
-```mermaid
----
-config:
-  theme: neutral
-  htmlLabels: false
----
-graph TB
-    subgraph INPUT [User Says /combo-setup]
-        U1["`Agent reads AGENTS.md\nas instruction manual`"]
-    end
+## Setup From Source
 
-    INPUT --> P0
-    subgraph P0 [Phase 0: Detect Platform]
-        D1["`Filesystem markers\n17 platforms · 3 MCP families`"]
-    end
-
-    P0 --> P1
-    subgraph P1 [Phase 1-2: Check + Install]
-        E1["`Node.js · Python · uv · git\nInstall GitNexus + CGC`"]
-    end
-
-    P1 --> P2
-    subgraph P2 [Phase 3-4: Config + Index]
-        C1["`Generate MCP configs\nIndex both knowledge graphs`"]
-    end
-
-    P2 --> P3
-    subgraph P3 [Phase 5-7: Watch + Inject + Skills]
-        W1["`Live file watcher\nInject AGENTS.md protocol\nCopy 8 skill files`"]
-    end
-
-    P3 --> P4
-    subgraph P4 [Phase 8: Verify]
-        V1["`Index freshness · Watcher status\nTool versions · MCP connectivity`"]
-    end
-
-    style INPUT fill:#3b82f6,stroke:#1d4ed8,color:#fff
-    style P0 fill:#1a1a2e,stroke:#3b82f6,color:#e0e0e0
-    style P1 fill:#16213e,stroke:#3b82f6,color:#e0e0e0
-    style P2 fill:#0f3460,stroke:#3b82f6,color:#e0e0e0
-    style P3 fill:#1e3a5f,stroke:#3b82f6,color:#e0e0e0
-    style P4 fill:#1e40af,stroke:#3b82f6,color:#e0e0e0
-```
-
-| Tool | Best For | MCP Tools |
-|------|----------|:---------:|
-| **GitNexus** | Impact analysis, safe rename, execution flows, semantic search, change detection | 7 |
-| **CodeGraphContext** | Code search, dead code detection, class hierarchy, import analysis, visual graph, Cypher | 21 |
-
-![divider](https://readme-svg-wave-divider-generator.vercel.app/wave?type=sine&width=1200&height=100&amplitude=20&frequency=2&layers=2&color_top=3b82f6&color_bottom=1e40af&opacity=1&flip=false&gradient=false&mirror=false&animate=false)
-
-## Quick Start
-
-**You never run a command yourself.** Open this project in your AI coding tool and ask:
-
-> **`/combo-setup`** or **"Set up code intelligence"**
-
-The agent detects your platform, checks your environment, installs tools, generates MCP configs, indexes your codebase, and writes permanent behavioral rules.
-
-### GitHub Template
-
-1. Click **"Use this template"** → **"Create a new repository"**
-2. Open in your AI coding tool
-3. Say: `/combo-setup`
-
-### Manual Clone
+Use a separate checkout to inspect the kit before applying it to a project:
 
 ```bash
-git clone https://github.com/Im-Busy/gitnexus-cgc-combo.git
+git clone --depth 1 --single-branch --branch public https://github.com/Im-Busy/gitnexus-cgc-combo.git
 cd gitnexus-cgc-combo
-rm -rf .git && git init && git add -A && git commit -m "Initial: Code Intelligence Bootstrap Kit"
 ```
 
-Open in your AI coding tool and say `/combo-setup`.
+The Python project requires Python 3.10 or later and declares
+`codegraphcontext>=0.4.11`. The npm wrapper declares Node.js 18 or later.
+Generated server commands also require npx and uv on the MCP host's PATH;
+GitNexus is fetched through npx rather than bundled here. Git is needed for
+GitNexus project analysis. Check dependency support in the target environment.
 
-## What Gets Provisioned
+After the registry defect is fixed, the source interface is:
 
-| Layer | What | How |
-|-------|------|-----|
-| **GitNexus** | Impact analysis, safe rename, execution flows, change detection, semantic search | `npx gitnexus@latest` |
-| **CGC** | Code search, dead code, class hierarchy, imports, complexity, visual graph | `uv pip install codegraphcontext` |
-| **MCP Configs** | Both tools registered in correct format for your platform | Auto-generated, merged (never overwrites) |
-| **Agent Protocol** | Always/Never rules injected into AGENTS.md | Idempotent markers |
-| **Skills** | 8 operational skills | Copied to platform skill directory |
-| **File Watcher** | CGC live watcher auto-updates graph on changes | systemd / launchd / PowerShell |
+```bash
+uv sync
 
-## After Setup — Agent Behavior Changes Forever
+# Preview one platform's JSON. Replace both paths with absolute paths.
+uv run combo-setup --platform cursor --project-path /path/to/project --cgc-path /path/to/gitnexus-cgc-combo --print
 
-| When | What Happens |
-|------|-------------|
-| **Before editing any function** | Runs `impact()` — blast radius + risk level |
-| **Before committing** | Runs `detect_changes()` — diff mapped to affected symbols |
-| **Exploring unfamiliar code** | Uses concept search instead of grep |
-| **Renaming a symbol** | Graph-assisted rename via call graph |
-| **Tracing bugs** | Execution flow step-by-step tracing |
+# Write configuration for detected markers without running indexers.
+uv run combo-setup setup /path/to/project --cgc-path /path/to/gitnexus-cgc-combo --skip-index
+```
 
-## Multi-Platform Support
+The CGC path must identify an environment where `uv run cgc mcp` resolves the
+installed Python package. Omitting `--cgc-path` leaves the literal
+`<CGC_INSTALL_PATH>` in output; the generator does not discover a global install.
 
-Auto-detects and generates correct MCP config for **17 platforms**: Kilo · Claude Code · Codex · Cursor · Cline · Roo Code · Continue.dev · OpenCode · GitHub Copilot (VS Code + CLI) · Windsurf · Augment Code · FactoryAI · Gemini CLI · Hermes · Kiro · Mastra Code · Pi Agent
+Review generated files before loading them. Existing server entries are kept
+by name, including stale entries, while JSON formatting changes when a merge
+adds entries. JSONC comments are not supported.
 
-## Slash Commands
+See the [setup guide](docs/SETUP_GUIDE.md) and
+[configuration reference](docs/MCP_CONFIGS.md) for limitations.
 
-| Command | Purpose |
-|---------|---------|
-| `/combo-setup` | Full provisioning: detect → check → install → config → index → AGENTS.md injection → verify |
-| `/combo-diagnose` | Health check: index freshness, watcher status, MCP connectivity, tool versions |
-| `/combo-uninstall` | Remove everything: MCP entries, AGENTS.md sections, skill files, indexes, stop watcher |
+## Platform Definitions
+
+The registry's 18 entries are configuration targets, not an end-to-end
+compatibility certification. Its families are `mcpServers` (14 entries),
+`mcp` (3), and `servers` (1).
+
+Windsurf and Augment use printed configuration for manual integration.
+Copilot CLI has no detection markers and requires explicit selection.
+Several hosts share `.mcp.json` in this registry; confirm each host's native
+format and discovery location before use. The Codex entry's `.mcp.json` output
+does not establish native Codex MCP compatibility. There is no TOML writer.
+
+Kilo configuration and skill files remain as legacy code support. Kilo is
+retired from the recommended setup path. Python path handling alone does not
+verify hosts, dependencies, indexing, or watchers on Windows, macOS, and Linux.
+
+## Agent Commands
+
+`/combo-setup`, `/combo-diagnose`, and `/combo-uninstall` are Markdown command
+prompts. Discovery depends on the host loading their files; they are not
+universal built-in slash commands or Python CLI subcommands. Only setup is a
+Python subcommand. The Python console command is `combo-setup`; the npm command
+is `gitnexus-cgc-combo`.
+
+The [tool reference](docs/TOOL_REFERENCE.md) distinguishes kit entry points
+from upstream tools. The [design rationale](docs/DESIGN_RATIONALE.md) records
+earlier decisions and deferred ideas.
 
 ## License
 
-MIT
+The package manifests declare MIT. This public snapshot has no top-level
+`LICENSE` file; metadata alone does not supply the missing license text.
+GitNexus and CodeGraphContext have separate upstream licenses.

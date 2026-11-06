@@ -1,107 +1,100 @@
 # Setup Guide
 
-## What This Is
+The kit provides an MCP JSON generator, an indexing setup command, and a
+separate agent provisioning procedure. Read the
+[current setup blocker](../README.md#current-setup-blocker) first: the public
+registry is invalid JSON, so the generator needs a code fix before use.
 
-The **Code Intelligence Bootstrap Kit** gives your AI coding agent a dual knowledge graph of your codebase — GitNexus (impact analysis, safe rename, execution flows) + CodeGraphContext (code search, dead code detection, Cypher queries, visual graph).
+## Requirements
 
-| Tool | Language | Best For |
-|------|----------|----------|
-| **GitNexus** | Node.js (npm) | Impact analysis, safe rename, execution flow tracing |
-| **CodeGraphContext** | Python (pip) | Code search, Cypher queries, dead code detection, visual graph |
+| Requirement | Use |
+| --- | --- |
+| Python 3.10 or later | Run the generator and Python `codegraphcontext` dependency |
+| uv | Resolve the Python project and run generated `uv run cgc mcp` commands |
+| Node.js and npx | Fetch and run GitNexus; the npm wrapper declares Node.js 18 or later |
+| Git | Analyze a Git project with GitNexus |
+| Network access | Fetch dependencies and npm packages when uncached |
 
-Together they provide **defense-in-depth code intelligence** — each has strengths the other lacks. The agent enforces impact-analysis-before-edit discipline permanently.
+The npm wrapper does not replace Python. `uv sync` installs this checkout's
+declared Python dependencies; check upstream operating-system support first.
 
-## How to Use
+## Inspect The Checkout
 
-1. **Clone this repo** into your project or alongside it
-2. **Open it** in your AI coding tool (Kilo, Claude Code, Cursor, Cline, Roo Code, Windsurf, Continue.dev, Opencode, Augment Code, or GitHub Copilot)
-3. **Say:** "/combo-setup" or "set up code intelligence"
-4. **The AI agent provisions everything** — installs both tools, generates MCP configs for your platform(s), indexes your project, writes AGENTS.md protocol sections
+```bash
+git clone --depth 1 --single-branch --branch public https://github.com/Im-Busy/gitnexus-cgc-combo.git
+cd gitnexus-cgc-combo
+```
 
-**You never run any commands manually.** The agent handles everything.
+Keep this checkout separate from the target project. Review
+[`src/config_gen.py`](../src/config_gen.py),
+[`platforms/matrix.json`](../platforms/matrix.json), and the
+[agent procedure](../AGENTS.md) before allowing configuration changes.
 
-## Prerequisites
+## Generator Interface
 
-The agent checks for these. If any are missing, it guides you:
+These commands require a repaired registry. They were not executed during the
+documentation review.
 
-- **Node.js** >= 18 (for GitNexus)
-- **Python** >= 3.10 (uv-managed Python is fine — for CodeGraphContext)
-- **uv** (Python package manager — agent can install this)
-- **Git** (your project must be a git repo)
+```bash
+uv sync
+uv run combo-setup --list-platforms
 
-## Multi-Platform Support
+# Preview. Replace both paths with absolute paths.
+uv run combo-setup --platform cursor --project-path /path/to/project --cgc-path /path/to/gitnexus-cgc-combo --print
 
-The kit auto-detects your AI coding platform and generates the correct MCP config format:
+# Write the selected platform's configuration.
+uv run combo-setup --platform cursor --project-path /path/to/project --cgc-path /path/to/gitnexus-cgc-combo
+```
 
-| Platform | MCP Config | Skills | Setup |
-|----------|:--:|:--:|:--:|
-| **Kilo** | Auto (`.kilo/kilo.json`) | Yes | Merges with existing |
-| **Claude Code** | Auto (`.mcp.json`) | Yes | Merges with existing |
-| **Cursor** | Auto (`.cursor/mcp.json`) | — | Merges with existing |
-| **Cline** | Auto (`.cline/mcp.json`) | — | Merges with existing |
-| **Roo Code** | Auto (`.roo/mcp.json`) | — | Merges with existing |
-| **Continue.dev** | Auto (`.continue/mcpServers/`) | — | Standalone file |
-| **Opencode** | Auto (`opencode.json`) | — | Merges with existing |
-| **Copilot** | Auto (`.vscode/mcp.json`) | — | Merges with existing |
-| **Windsurf** | Manual paste (global) | — | Agent prints config |
-| **Augment Code** | Manual paste (global) | — | Agent prints config |
+`--detect` selects every matching marker. Use `--platform` for one explicit
+target, including `copilot-cli`, which has no markers. `--print` emits a
+heading followed by JSON; stdout is not a bare JSON document.
 
-**Principle:** Configs are merged — your existing MCP servers are never touched.
+The Python package name is `gitnexus-cgc-combo`, but its console command is
+`combo-setup`. The npm wrapper forwards arguments to that Python entry point.
+The Python parser does not define a `config` subcommand.
 
-## What the Agent Does (8 Phases)
+## Setup Subcommand
 
-### Phase 0: Self-Identification
-The agent identifies which AI platform it's running under by checking its system prompt, environment, and filesystem markers.
+```bash
+# Configuration only, for detected platforms:
+uv run combo-setup setup /path/to/project --cgc-path /path/to/gitnexus-cgc-combo --skip-index
 
-### Phase 1: Environment Detection
-Checks your OS, shell, Node.js version, Python version, uv, and git status.
+# Configuration followed by attempts to run both indexers:
+uv run combo-setup setup /path/to/project --cgc-path /path/to/gitnexus-cgc-combo
+```
 
-### Phase 2: Install Tools
-- GitNexus: verified via `npx gitnexus` (auto-fetches from npm)
-- CodeGraphContext: installed via `uv sync` or `uv pip install codegraphcontext`
+`setup` uses marker detection and has no subcommand-level `--platform` option.
+It runs both indexers from the target project directory. `--cgc-path` controls
+the MCP working directory, not the indexing subprocess's environment. Ensure
+that `uv run cgc` can resolve CGC there. Indexing exceptions produce warnings;
+the final setup message alone does not prove that either graph exists.
 
-### Phase 3: Generate MCP Configs
-Runs `config_gen.py` which generates the correct JSON for every detected platform. Existing configs are merged — your other MCP servers are preserved.
+The subcommand does not start a watcher, copy the kit's skills, or inject the
+kit's protocol. GitNexus's `--skills` flag belongs to the upstream analyzer.
 
-### Phase 4: Index Your Project
-- `npx gitnexus analyze --embeddings --skills` — builds the GitNexus knowledge graph
-- `uv run cgc index <your_project>` — builds the CGC graph database
+## Host Integration
 
-### Phase 5: Start File Watcher
-Starts CGC's live watcher so the index auto-updates as you code (cross-platform — Unix background process or PowerShell).
+The [configuration reference](MCP_CONFIGS.md) lists registry target files.
+`auto_mcp` means the generator has a destination, not that the host has passed
+a compatibility check. Confirm native formats and discovery locations.
 
-### Phase 6: Write Protocol Sections
-Injects the GitNexus + CGC protocol into your project's AGENTS.md (the one file every platform reads). Writes short meta-directives into platform-specific files (CLAUDE.md, .cursorrules, .clinerules, etc.) pointing to AGENTS.md.
+The merge adds missing server names and retains existing values. It rewrites
+JSON formatting and rejects JSONC comments. `--force` backs up invalid JSON
+to `.bak` and replaces it; inspect the original before considering this option.
 
-### Phase 7: Copy Skills
-Copies operational skill files for Kilo (`.kilo/skills/`) or Claude Code (`.claude/skills/`). For all other platforms, the behavioral rules in AGENTS.md are sufficient.
+Omitting `--cgc-path` leaves `<CGC_INSTALL_PATH>` in configuration. Supply an
+absolute directory where uv can run CGC. Windsurf and Augment require manual
+host settings integration.
 
-### Phase 8: Verification
-Checks index freshness, watcher status, MCP connectivity, and tool versions. Reports any issues.
+## Agent Procedure
 
-## After Setup
+The Markdown `/combo-setup`, `/combo-diagnose`, and `/combo-uninstall` prompts
+depend on host discovery. The AGENTS.md procedure requests installation,
+configuration, indexing, watching, instruction edits, skill copying, and
+verification; the CLI performs only part of it. Instruction text does not
+enforce behavior.
 
-Your AI agent will:
-- Run impact analysis before every edit (`gitnexus_impact`)
-- Check change scope before commits (`gitnexus_detect_changes`)
-- Use concept search instead of grep (`gitnexus_query` / `cgc find`)
-- Find dead code automatically (`cgc analyze dead-code`)
-- Use safe rename instead of find-and-replace (`gitnexus_rename`)
-
-## Slash Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/combo-setup` | Full provisioning: detect → install → config → index → verify |
-| `/combo-diagnose` | Health check: index freshness, watcher status, MCP connectivity |
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| GitNexus index stale | `npx gitnexus analyze` |
-| CGC watcher died | Restart with `uv run cgc watch <project>/src` |
-| MCP tools not showing | Check config syntax, restart agent |
-| CGC install fails on Windows | `uv pip install codegraphcontext` handles platform deps |
-| Windsurf/Augment MCP not working | Must paste config into global MCP settings. Run `uv run python src/config_gen.py --platform <id> --print` |
-| Existing config corrupted | `config_gen.py --force` backs up as `.bak` and writes fresh |
+Kilo files remain legacy references, outside the recommended setup path.
+No end-to-end host or operating-system checks accompanied this documentation
+review.

@@ -1,30 +1,55 @@
 # MCP Configuration Reference
 
-The Code Intelligence Bootstrap Kit generates MCP server configs for **all 17 supported platforms** using `config_gen.py`. Configs are **merged** into existing files — your other MCP servers are never touched.
+This page describes the public checkout's data and generator.
+[`platforms/matrix.json`](../platforms/matrix.json) is invalid JSON in the
+November 7, 2026 snapshot. Its 18 textual platform definitions are listed
+for review; the generator cannot load them until a code fix.
 
-## How Configs Are Generated
+## Registry Targets
 
-```bash
-# Auto-detect all platforms in your project and generate configs:
-uv run python src/config_gen.py --detect --project-path <your_project>
+Paths are relative to the target project unless marked manual. They describe
+registry output, not independently verified host discovery paths.
 
-# Target a specific platform:
-uv run python src/config_gen.py --platform cursor --project-path <your_project>
+| Platform ID | Family | Registry destination |
+| --- | --- | --- |
+| `claude-code` | `mcpServers` | `.mcp.json` |
+| `cursor` | `mcpServers` | `.cursor/mcp.json` |
+| `cline` | `mcpServers` | `.cline/mcp.json` |
+| `roo-code` | `mcpServers` | `.roo/mcp.json` |
+| `continue` | `mcpServers` | `.continue/mcpServers/gitnexus-cgc.json` |
+| `windsurf` | `mcpServers` | Printed for manual host settings |
+| `augment` | `mcpServers` | Printed for manual host settings |
+| `copilot-cli` | `mcpServers` | `.mcp.json`; explicit selection required |
+| `codex` | `mcpServers` | `.mcp.json`; native compatibility not established |
+| `factory` | `mcpServers` | `.mcp.json` |
+| `gemini` | `mcpServers` | `.mcp.json` |
+| `hermes` | `mcpServers` | `.mcp.json` |
+| `mastracode` | `mcpServers` | `.mcp.json` |
+| `pi` | `mcpServers` | `.mcp.json` |
+| `opencode` | `mcp` | `opencode.json` |
+| `kiro` | `mcp` | `kiro.json`; confirm native host format |
+| `copilot-vscode` | `servers` | `.vscode/mcp.json` |
+| `kilo` | `mcp` | `.kilo/kilo.json`; legacy code support only |
 
-# Preview configs without writing (dry run):
-uv run python src/config_gen.py --detect --project-path <your_project> --print
+There are 14 `mcpServers` entries, three `mcp` entries, and one `servers` entry.
+Copilot CLI's empty `detection_markers` list prevents automatic detection;
+the fallback described in its note is not implemented. OpenCode detection
+checks `opencode.json` and `.opencode/`, not `opencode.jsonc`. The parser has
+no TOML or YAML writer.
 
-# With CGC clone path:
-uv run python src/config_gen.py --detect --project-path <your_project> --cgc-path /path/to/CodeGraphContext
-```
+## Server Templates
 
-## 3 Format Families
+All families launch GitNexus with `npx -y gitnexus@latest mcp` and the Python
+CodeGraphContext package with `uv run cgc mcp`. The kit does not bundle either
+server implementation.
 
-The MCP ecosystem uses 3 subtly different JSON formats. The config generator handles all of them:
+| Family | Wrapper | Command representation | CGC directory key |
+| --- | --- | --- | --- |
+| `mcpServers` | `mcpServers` | String `command` plus `args` | `cwd` |
+| `mcp` | `mcp` | `type: local`, one `command` array | `workdir` |
+| `servers` | `servers` | `type: stdio`, string `command` plus `args` | `cwd` |
 
-### Family A: `mcpServers` — 14 platforms
-
-Used by: **Claude Code, Codex, Cursor, Cline, Roo Code, Continue.dev, Windsurf, Augment Code, FactoryAI, Gemini CLI, Hermes, Mastra Code, Pi Agent, GitHub Copilot (CLI)**
+The registry's `mcpServers` shape is:
 
 ```json
 {
@@ -36,127 +61,34 @@ Used by: **Claude Code, Codex, Cursor, Cline, Roo Code, Continue.dev, Windsurf, 
     "codegraphcontext": {
       "command": "uv",
       "args": ["run", "cgc", "mcp"],
-      "cwd": "/path/to/CodeGraphContext"
+      "cwd": "/path/to/gitnexus-cgc-combo"
     }
   }
 }
 ```
 
-File paths by platform:
-- Claude Code → `.mcp.json`
-- Codex → `.mcp.json`
-- Cursor → `.cursor/mcp.json`
-- Cline → `.cline/mcp.json`
-- Roo Code → `.roo/mcp.json`
-- Continue.dev → `.continue/mcpServers/gitnexus-cgc.json` (standalone file)
-- Windsurf → `~/.codeium/windsurf/mcp_config.json` (manual — paste into global MCP Settings)
-- Augment Code → `~/.augment/settings.json` (manual — paste via IDE Easy MCP panel)
-- FactoryAI → `.mcp.json`
-- Gemini CLI → `.mcp.json`
-- Hermes → `.mcp.json`
-- Mastra Code → `.mcp.json`
-- Pi Agent → `.mcp.json`
-- GitHub Copilot (CLI) → `.mcp.json` (shared detection)
+Replace the directory with an absolute path containing an environment where
+uv can resolve `cgc`. Without `--cgc-path`, output retains the literal
+`<CGC_INSTALL_PATH>`; the generator does not infer a checkout or global install.
 
-### Family B: `mcp` — 3 platforms
+## Preview And Merge
 
-Used by: **Kilo, Opencode, Kiro**
-
-```json
-{
-  "mcp": {
-    "gitnexus": {
-      "type": "local",
-      "command": ["npx", "-y", "gitnexus@latest", "mcp"]
-    },
-    "codegraphcontext": {
-      "type": "local",
-      "command": ["uv", "run", "cgc", "mcp"],
-      "workdir": "/path/to/CodeGraphContext"
-    }
-  }
-}
-```
-
-Key differences from `mcpServers`:
-- Top-level key is `"mcp"` (not `"mcpServers"`)
-- Each server has `"type": "local"`
-- `command` is a single array (not separate `command` + `args`)
-- Working directory is `"workdir"` (not `"cwd"`)
-
-File paths:
-- Kilo → `.kilo/kilo.json` (merged with existing `mcp` entries)
-- Opencode → `opencode.json` (merged with existing `mcp` entries)
-- Kiro → `kiro.json` (merged with existing `mcp` entries)
-
-### Family C: `servers` — 1 platform
-
-Used by: **GitHub Copilot (VS Code)**
-
-```json
-{
-  "servers": {
-    "gitnexus": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "gitnexus@latest", "mcp"]
-    },
-    "codegraphcontext": {
-      "type": "stdio",
-      "command": "uv",
-      "args": ["run", "cgc", "mcp"],
-      "cwd": "/path/to/CodeGraphContext"
-    }
-  }
-}
-```
-
-Key differences from `mcpServers`:
-- Top-level key is `"servers"`
-- Each server has `"type": "stdio"`
-
-File path:
-- Copilot (VS Code) → `.vscode/mcp.json`
-
-## Merge Behavior
-
-When a config file already exists, `config_gen.py`:
-
-1. Parses the existing JSON
-2. Adds only `gitnexus` and `codegraphcontext` entries
-3. **Preserves all existing MCP servers untouched**
-4. Re-running on an already-configured project returns `[SKIP]` (idempotent)
-
-If a config file contains invalid JSON:
-- Runs with `--force` to back up the corrupted file as `.bak` and write fresh
-- Without `--force`, reports the error without modifying anything
-
-## CGC Path Detection
-
-CGC's MCP config needs a working directory (`workdir` / `cwd`). The path depends on installation method:
-
-| Install Method | CGC Path |
-|----------------|----------|
-| `uv sync` in combo repo | Path to the combo repo (CGC in `.venv`) — auto-detected |
-| `git clone` CodeGraphContext | Absolute path to the clone directory |
-| `uv pip install codegraphcontext` | Omit `--cgc-path` (works globally) |
-
-## Windows Paths
-
-`config_gen.py` uses Python's `pathlib` which handles platform paths natively. Windows paths are written correctly:
-
-```json
-"cwd": "C:\\Dev\\useful_repos\\02-code-intelligence\\CodeGraphContext"
-```
-
-## CGC Source Install (Alternative)
-
-If installing CGC from source instead of PyPI:
+After the registry defect is fixed, run from the kit checkout:
 
 ```bash
-git clone https://github.com/Shashankss1205/CodeGraphContext.git /path/to/CodeGraphContext
-cd /path/to/CodeGraphContext
-uv pip install -e .
+uv run combo-setup --platform cursor --project-path /path/to/project --cgc-path /path/to/gitnexus-cgc-combo --print
 ```
 
-Then pass `--cgc-path /path/to/CodeGraphContext` to `config_gen.py`.
+Remove `--print` to write. Output includes a heading before the JSON.
+`--detect` can select several hosts, including legacy markers; review the set.
+
+The generator parses strict JSON, adds missing server names, and serializes
+the object with indentation. Existing definitions retain their values;
+formatting is not preserved. Existing names are skipped, so rerunning does
+not repair outdated commands. Continue's standalone destination uses this
+same logic. Windsurf and Augment return a manual-action status with printed
+configuration.
+
+Invalid JSON causes an error unless `--force` backs it up as `.bak` and writes
+a replacement. Configuration generation does not test host compatibility or
+MCP connectivity.
