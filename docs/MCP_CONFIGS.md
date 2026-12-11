@@ -1,9 +1,7 @@
 # MCP Configuration Reference
 
-This page describes the public checkout's data and generator.
-[`platforms/matrix.json`](../platforms/matrix.json) is invalid JSON in the
-November 7, 2026 snapshot. Its 18 textual platform definitions are listed
-for review; the generator cannot load them until a code fix.
+The generator reads its 18 platform definitions from
+[`platforms/matrix.json`](../platforms/matrix.json).
 
 ## Registry Targets
 

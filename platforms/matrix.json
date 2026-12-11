@@ -253,7 +253,6 @@
       "detection_markers": [".pi/"],
       "note": "Standard mcpServers format. Skills via .pi/skills/."
     }
-    }
   },
   "gitnexus_server": {
     "description": "GitNexus MCP server — fetched via npx, no local install needed",

@@ -1,9 +1,7 @@
 # Setup Guide
 
 The kit provides an MCP JSON generator, an indexing setup command, and a
-separate agent provisioning procedure. Read the
-[current setup blocker](../README.md#current-setup-blocker) first: the public
-registry is invalid JSON, so the generator needs a code fix before use.
+separate agent provisioning procedure.
 
 ## Requirements
 

@@ -5,21 +5,12 @@ generator and setup command. GitNexus and the Python `codegraphcontext` package
 provide the graph tools; this repository provides configuration data, command
 prompts, and reference skills.
 
-## Current Setup Blocker
-
-In the public source reviewed on November 7, 2026,
-[`platforms/matrix.json`](platforms/matrix.json) contains an extra closing brace
-before `gitnexus_server` and is not valid JSON. The generator loads that file
-with `json.load`, so configuration, platform listing, and setup cannot complete
-until the registry receives a code fix. Commands below describe the implemented
-interface, not a verified working installation.
-
 ## What Is Implemented
 
 | Component | Scope |
 | --- | --- |
 | [`src/config_gen.py`](src/config_gen.py) | Detect project markers, generate MCP JSON, add missing server entries, and attempt indexing with `setup` |
-| [`platforms/matrix.json`](platforms/matrix.json) | 18 textual platform definitions across three JSON families, including legacy Kilo and separate Copilot CLI/VS Code entries |
+| [`platforms/matrix.json`](platforms/matrix.json) | 18 platform definitions across three JSON families, including legacy Kilo and separate Copilot CLI/VS Code entries |
 | [`cli.js`](cli.js) | npm launcher that tries uv, then Python, to run the generator |
 | [`AGENTS.md`](AGENTS.md) | Agent provisioning procedure, including steps the CLI does not implement |
 | [`skills/`](skills/) and [`commands/`](commands/) | Workflow references and agent command prompts |
@@ -49,7 +40,7 @@ Generated server commands also require npx and uv on the MCP host's PATH;
 GitNexus is fetched through npx rather than bundled here. Git is needed for
 GitNexus project analysis. Check dependency support in the target environment.
 
-After the registry defect is fixed, the source interface is:
+From the checkout, install the Python dependencies and preview the configuration:
 
 ```bash
 uv sync

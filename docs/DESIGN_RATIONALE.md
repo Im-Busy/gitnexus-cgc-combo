@@ -3,10 +3,9 @@
 ## Current Public Source
 
 Use the [README](../README.md), [setup guide](SETUP_GUIDE.md), and
-[configuration reference](MCP_CONFIGS.md) for current scope. The November 7,
-2026 public snapshot has an invalid JSON registry. Its text lists 18 platform
-IDs, including legacy Kilo and separate Copilot CLI/VS Code entries; this is
-not a verified host compatibility count.
+[configuration reference](MCP_CONFIGS.md) for current scope. The registry
+contains 18 configuration targets, including legacy Kilo and separate Copilot
+CLI and VS Code entries.
 
 The discussion below records earlier decisions and proposals. Its line
 counts, platform totals, distribution recommendations, byte-preservation

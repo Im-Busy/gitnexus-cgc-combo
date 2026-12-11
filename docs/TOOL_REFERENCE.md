@@ -1,8 +1,7 @@
 # GitNexus + CGC Tool Reference
 
 The kit configures external graph tools. It does not implement their MCP
-methods, graph algorithms, rename behavior, or language parsers. See the
-[current setup blocker](../README.md#current-setup-blocker) before use.
+methods, graph algorithms, rename behavior, or language parsers.
 
 ## Kit Entry Points
 

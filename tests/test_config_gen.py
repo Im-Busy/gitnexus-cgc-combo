@@ -22,6 +22,7 @@ import config_gen
 
 MATRIX = config_gen.load_matrix()
 SRC = Path(__file__).parent.parent / "src"
+CLI = [sys.executable, str(SRC / "config_gen.py")]
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -445,7 +446,7 @@ class TestCLIIntegration:
         import subprocess
 
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py"), "--list-platforms"],
+            [*CLI, "--list-platforms"],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
@@ -453,11 +454,15 @@ class TestCLIIntegration:
         assert "cursor" in result.stdout
         assert "windsurf" in result.stdout
 
-    def test_cli_detect_on_this_project(self):
+    def test_cli_previews_detected_platforms_on_this_project(self):
         import subprocess
 
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py"), "--detect", "--project-path", str(Path(__file__).parent.parent)],
+            [
+                *CLI,
+                "--detect", "--project-path", str(Path(__file__).parent.parent),
+                "--print",
+            ],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
@@ -467,7 +472,7 @@ class TestCLIIntegration:
         import subprocess
 
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py"), "--platform", "invalid"],
+            [*CLI, "--platform", "invalid"],
             capture_output=True, text=True,
         )
         assert result.returncode == 1
@@ -476,7 +481,7 @@ class TestCLIIntegration:
         import subprocess
 
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py"), "--detect", "--project-path", "/nonexistent/path"],
+            [*CLI, "--detect", "--project-path", "/nonexistent/path"],
             capture_output=True, text=True,
         )
         assert result.returncode == 1
@@ -485,7 +490,7 @@ class TestCLIIntegration:
         import subprocess
 
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py"), "--platform", "claude-code", "--print"],
+            [*CLI, "--platform", "claude-code", "--print"],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
@@ -497,7 +502,7 @@ class TestCLIIntegration:
         import subprocess
 
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py"), "--platform", "windsurf", "--print"],
+            [*CLI, "--platform", "windsurf", "--print"],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
@@ -509,7 +514,7 @@ class TestCLIIntegration:
 
         test_path = str(P("/test/path").resolve())
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py"), "--platform", "kilo", "--print", "--cgc-path", test_path],
+            [*CLI, "--platform", "kilo", "--print", "--cgc-path", test_path],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
@@ -521,7 +526,7 @@ class TestCLIIntegration:
 
         with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run(
-                ["uv", "run", "python", str(SRC / "config_gen.py"), "--detect", "--project-path", tmp],
+                [*CLI, "--detect", "--project-path", tmp],
                 capture_output=True, text=True,
             )
             assert result.returncode == 1
@@ -531,7 +536,7 @@ class TestCLIIntegration:
         import subprocess
 
         result = subprocess.run(
-            ["uv", "run", "python", str(SRC / "config_gen.py")],
+            CLI,
             capture_output=True, text=True,
         )
         assert result.returncode == 1
