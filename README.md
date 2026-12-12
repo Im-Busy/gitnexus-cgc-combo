@@ -1,11 +1,80 @@
-# Code Intelligence Bootstrap Kit
+# GitNexus + CodeGraphContext
 
-GitNexus + CGC combines agent workflow documents with a Python MCP configuration
-generator and setup command. GitNexus and the Python `codegraphcontext` package
-provide the graph tools; this repository provides configuration data, command
-prompts, and reference skills.
+> **Source preview:** `combo-impact` is available from this checkout. The
+> legacy setup kit remains available; migration parity is not yet verified.
 
-## What Is Implemented
+`combo-impact` uses CodeGraphContext to map a Git comparison to changed
+functions and their upstream callers. The CLI and stdio MCP server return the
+same JSON, including before and after source locations, call sites, and coverage.
+
+## Change Impact
+
+From this project's checkout, install the dependencies and select the Git
+repository you want to inspect:
+
+```sh
+uv sync --locked
+uv run --locked combo-impact --repo /path/to/repo refresh
+uv run --locked combo-impact --repo /path/to/repo impact --depth 3
+```
+
+Use these arguments on both `refresh` and `impact`:
+
+| Scope | Comparison |
+| --- | --- |
+| `--scope all` (default) | HEAD to working tree, including eligible untracked files |
+| `--scope staged` | HEAD to Git index |
+| `--scope unstaged` | Git index to working tree, including eligible untracked files |
+| `--scope compare --base REF` | Merge base with `REF` to committed HEAD |
+
+The tool indexes Python, TypeScript and JavaScript source (`.py`, `.ts`, `.js`)
+with CGC and Relate. It reports function anchors and static call edges up to
+the requested depth. Before and after anchors count separately. Reports mark
+unsupported changes, missing source coverage and result limits. A stale
+comparison requires a refresh. Tree-sitter can download a grammar on first use.
+
+State lives under the worktree's Git directory in `combo-impact/`. Use
+`--state-dir` to choose a dedicated directory. Each refresh publishes one
+generation for the chosen comparison. The database retains indexed source text.
+
+See [verification results](docs/VERIFICATION.md) for tested Python versions,
+caller counts, and the Linux installation requirement.
+
+### MCP
+
+Start the stdio server with `combo-impact --repo /path/to/repo mcp`. Configure
+your client to launch that command with the installed executable's absolute
+path. Call `combo_refresh` with the desired `scope` and optional `base`, then
+call `combo_impact` with the same selection and an optional `depth` from 1 to 8.
+The server uses the repository selected at launch. `combo_status` reports
+whether the selected generation is current.
+
+The CLI also provides `combo-impact status` and an opt-in foreground
+`combo-impact watch`. The MCP server does not expose a watcher. Stop the CLI
+watcher before another writer refreshes or imports a snapshot into the same
+state directory.
+
+Use `search QUERY --process` (MCP `combo_search` with `process: true`) to rank
+functions that call matching code. Each result includes the matched function
+and the arguments for `combo_trace`. The expansion applies to the generation
+that produced it.
+
+The CLI `register` and `unregister` commands preview changes to an explicit
+OpenCode v2 `opencode.json` or `opencode.jsonc`. Pass `--executable` with the
+absolute path to `combo-impact` and use `--apply` to write the change. These
+commands preserve legacy server entries and JSONC comments. They are not MCP
+tools. See the
+verification report for host trial status.
+
+`rename-preview PATH LINE COLUMN NAME --typescript PACKAGE_PATH` previews
+verified TypeScript identifier edits in the current generation. Use a
+self-contained `.ts` project and the absolute path to an installed TypeScript
+5.9.3 package. Coordinates use UTF-16, with one-based lines and columns and
+zero-based offsets. The preview includes source hashes and checks the edited
+bindings in memory. Projects with JavaScript, a `tsconfig`, unresolved
+references, or computed access are outside this preview's scope.
+
+## Legacy Setup
 
 | Component | Scope |
 | --- | --- |
@@ -25,7 +94,7 @@ GitNexus and CodeGraphContext expose their own tools and resources. Available
 commands, tool names, language coverage, and behavior depend on upstream
 versions. This repository does not fix an MCP tool count.
 
-## Setup From Source
+### Run the Setup Generator
 
 Use a separate checkout to inspect the kit before applying it to a project:
 
@@ -34,8 +103,8 @@ git clone --depth 1 --single-branch --branch public https://github.com/Im-Busy/g
 cd gitnexus-cgc-combo
 ```
 
-The Python project requires Python 3.10 or later and declares
-`codegraphcontext>=0.4.11`. The npm wrapper declares Node.js 18 or later.
+The Python project requires Python 3.10 or later and pins CodeGraphContext
+`0.6.15`. The npm wrapper declares Node.js 18 or later.
 Generated server commands also require npx and uv on the MCP host's PATH;
 GitNexus is fetched through npx rather than bundled here. Git is needed for
 GitNexus project analysis. Check dependency support in the target environment.

@@ -454,19 +454,21 @@ class TestCLIIntegration:
         assert "cursor" in result.stdout
         assert "windsurf" in result.stdout
 
-    def test_cli_previews_detected_platforms_on_this_project(self):
+    def test_cli_previews_detected_platforms(self, tmp_path):
         import subprocess
 
+        (tmp_path / ".kilo").mkdir()
         result = subprocess.run(
             [
                 *CLI,
-                "--detect", "--project-path", str(Path(__file__).parent.parent),
+                "--detect", "--project-path", str(tmp_path),
                 "--print",
             ],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
         assert "kilo" in result.stdout
+        assert not (tmp_path / ".kilo" / "kilo.json").exists()
 
     def test_cli_unknown_platform_exits_1(self):
         import subprocess

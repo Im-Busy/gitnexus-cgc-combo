@@ -1,7 +1,7 @@
 [project]
 name = "gitnexus-cgc-combo"
 version = "0.1.0"
-description = "Agent workflow documents and an MCP configuration generator for GitNexus and Python CodeGraphContext; host compatibility requires review."
+description = "Git change impact analysis with CodeGraphContext, a local CLI, and an MCP server."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -18,11 +18,19 @@ classifiers = [
 ]
 
 dependencies = [
-    "codegraphcontext>=0.4.11",
+    "anyio>=4,<5",
+    "codegraphcontext[relate]==0.6.15",
+    "filelock>=3.20,<4",
+    "json-five==1.1.2",
+    "mcp==2.3.0",
 ]
 
 [project.scripts]
 combo-setup = "src.config_gen:main"
+combo-impact = "src.impact_cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
 
 [project.urls]
 Homepage = "https://github.com/Im-Busy/gitnexus-cgc-combo"
